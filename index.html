@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English 11 – 1st End-of-Term Online Practice Tests</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .blank-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 10px;
+      border-radius: 9999px;
+      font-weight: 600;
+      font-size: 0.92em;
+      border: 1.5px dashed #3b82f6;
+      background: #eff6ff;
+      color: #1d4ed8;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .blank-pill.filled {
+      border-style: solid;
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+    .blank-pill.correct {
+      border-style: solid;
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #166534;
+    }
+    .blank-pill.wrong {
+      border-style: solid;
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg"></div>
+
+  <!-- Confirmation Modal -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl fade-in">
+      <h3 id="modal-title" class="text-lg font-bold text-slate-900"></h3>
+      <p id="modal-body" class="mt-2 text-sm text-slate-600 leading-relaxed"></p>
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button id="modal-cancel" type="button" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Cancel</button>
+        <button id="modal-confirm" type="button" class="rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOME VIEW -->
+  <div id="home-view" class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <header class="rounded-3xl bg-gradient-to-br from-[#1B365D] via-[#23487A] to-[#2C5282] p-6 sm:p-10 text-white shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide uppercase">English 11 • Global Success • Semester 1</span>
+          <h1 class="mt-3 text-2xl sm:text-4xl font-extrabold tracking-tight">1st End-of-Term Online Practice Tests</h1>
+          <p class="mt-2 text-sm sm:text-base text-blue-100 max-w-2xl">4 complete 40-question practice exams covering Units 1–5 with live countdown timer, instant auto-grading, and detailed answer keys.</p>
+        </div>
+        <div class="rounded-2xl bg-white/10 border border-white/15 px-5 py-4 text-center min-w-[140px]">
+          <div id="home-completed-count" class="text-2xl font-extrabold">0 / 4</div>
+          <div class="text-xs text-blue-100 font-medium mt-0.5">Tests Completed</div>
+        </div>
+      </div>
+
+      <!-- Student Profile Bar -->
+      <div class="mt-6 pt-6 border-t border-white/15 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="student-name" class="block text-xs font-semibold text-blue-100 mb-1">Student Name</label>
+          <input id="student-name" type="text" placeholder="Enter your full name..." class="w-full rounded-xl bg-white/95 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-300" />
+        </div>
+        <div>
+          <label for="student-class" class="block text-xs font-semibold text-blue-100 mb-1">Class</label>
+          <input id="student-class" type="text" placeholder="e.g. 11/1" class="w-full rounded-xl bg-white/95 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-300" />
+        </div>
+      </div>
+    </header>
+
+    <!-- Test Cards Grid -->
+    <section class="mt-8">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold text-slate-900">Choose a Practice Test</h2>
+        <span class="text-xs font-medium text-slate-500">40 Questions • 60 Minutes • 10.0 Scale</span>
+      </div>
+      <div id="test-cards" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- Scope Summary -->
+    <section class="mt-8 rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm">
+      <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Exam Structure & Revision Scope</h3>
+      <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm text-slate-600">
+        <div class="rounded-xl bg-slate-50 p-3.5">
+          <div class="font-semibold text-slate-800">Units 1–5 Topics</div>
+          <p class="mt-1 text-xs leading-relaxed">Healthy Life, The Generation Gap, Cities of the Future, ASEAN &amp; Viet Nam, Global Warming.</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 p-3.5">
+          <div class="font-semibold text-slate-800">5 Core Grammar Points</div>
+          <p class="mt-1 text-xs leading-relaxed">Past Simple vs. Present Perfect, Modals (must/have to/should), Stative &amp; Linking Verbs, Gerunds, Participle Clauses.</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 p-3.5">
+          <div class="font-semibold text-slate-800">6 Sections (10.0 pts)</div>
+          <p class="mt-1 text-xs leading-relaxed">MCQ (12), Word Form (5), Verb Form (5), Gap-Filling (5), Reading Comp (5), Writing (8).</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- EXAM VIEW -->
+  <div id="exam-view" class="hidden min-h-screen flex flex-col">
+    <!-- Sticky Top Toolbar -->
+    <div class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button id="btn-back-home" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+            <span>←</span><span>Tests</span>
+          </button>
+          <div>
+            <h2 id="exam-title" class="text-base sm:text-lg font-extrabold text-[#1B365D] leading-tight">Practice Test 1</h2>
+            <div id="exam-student-tag" class="text-xs text-slate-500"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Timer -->
+          <div id="timer-box" class="inline-flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-1.5 text-sm font-bold text-slate-800">
+            <span id="timer-display" class="tabular-nums">60:00</span>
+            <button id="btn-toggle-timer" type="button" class="text-xs font-semibold text-blue-700 hover:underline">Pause</button>
+          </div>
+          <!-- Progress -->
+          <div class="hidden sm:inline-flex items-center rounded-xl bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-800">
+            <span id="progress-text">0 / 40</span>
+          </div>
+          <!-- Palette Toggle (mobile) -->
+          <button id="btn-toggle-palette" type="button" class="lg:hidden rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">Grid</button>
+          <!-- Submit / Retake -->
+          <button id="btn-submit-exam" type="button" class="rounded-xl bg-[#1B365D] px-4 py-2 text-sm font-bold text-white hover:bg-[#142847] shadow-sm transition">Submit Test</button>
+          <button id="btn-retake-exam" type="button" class="hidden rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-700 shadow-sm transition">Retake</button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="h-1 bg-slate-100 w-full">
+        <div id="progress-bar" class="h-1 bg-blue-600 transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <!-- Section Tabs -->
+      <div class="max-w-6xl mx-auto px-4 py-2 flex items-center gap-1.5 overflow-x-auto" id="part-tabs"></div>
+    </div>
+
+    <!-- Result Banner (shown after submit) -->
+    <div id="result-banner" class="hidden max-w-6xl w-full mx-auto px-4 pt-6">
+      <div class="rounded-3xl bg-white border border-slate-200 p-6 shadow-md fade-in">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div id="score-circle" class="w-20 h-20 rounded-2xl bg-[#1B365D] text-white flex flex-col items-center justify-center shadow">
+              <span id="score-value" class="text-2xl font-extrabold leading-none">0.0</span>
+              <span class="text-[11px] text-blue-200 mt-1">/ 10.0</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 id="result-heading" class="text-xl font-extrabold text-slate-900">Test Completed!</h3>
+                <span id="result-badge" class="rounded-full px-2.5 py-0.5 text-xs font-bold"></span>
+              </div>
+              <p id="result-meta" class="mt-1 text-sm text-slate-600"></p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-filter-all" type="button" class="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white">All Questions</button>
+            <button id="btn-filter-wrong" type="button" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Incorrect Only</button>
+            <button id="btn-copy-report" type="button" class="rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-800 hover:bg-blue-100">Copy Result</button>
+          </div>
+        </div>
+        <div id="part-breakdown" class="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+      </div>
+    </div>
+
+    <!-- Main Exam Content + Sidebar Palette -->
+    <div class="max-w-6xl w-full mx-auto px-4 py-6 flex flex-col lg:flex-row gap-6 flex-1">
+      <main id="questions-container" class="flex-1 space-y-6 min-w-0"></main>
+
+      <!-- Question Palette Sidebar -->
+      <aside id="palette-sidebar" class="hidden lg:block lg:w-64 shrink-0">
+        <div class="sticky top-36 rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Question Palette</h3>
+            <span id="palette-count" class="text-xs font-bold text-blue-700">0/40</span>
+          </div>
+          <div id="palette-grid" class="grid grid-cols-5 gap-1.5"></div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap gap-3 text-[11px] text-slate-500">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-blue-600 inline-block"></span>Answered</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-200 inline-block"></span>Empty</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const TESTS = [{"id": 1, "title": "Practice Test 1", "subtitle": "Units 1–5 • Reading: Healthy Diet (WHO) & Greenhouse Effect (NASA)", "units": ["Unit 1: Healthy Life", "Unit 5: Global Warming"], "durationMinutes": 60, "parts": {"I": {"title": "I. Multiple Choice", "instruction": "Choose the best answer A, B, C, or D to complete the sentences. (3.0 pts)", "questions": [{"id": 1, "type": "mcq", "part": "I", "stem": "Since the beginning of this semester, our school's Eco-Club ________ over 300 kilograms of plastic waste.", "options": [{"label": "A", "text": "collects"}, {"label": "B", "text": "collected"}, {"label": "C", "text": "has collected"}, {"label": "D", "text": "had collected"}], "answer": "C", "note": "has collected (Present perfect with Since)"}, {"id": 2, "type": "mcq", "part": "I", "stem": "________ at the bus stop, Minh read an online article about smart cities in Singapore.", "options": [{"label": "A", "text": "Waited"}, {"label": "B", "text": "Waiting"}, {"label": "C", "text": "Being waited"}, {"label": "D", "text": "To wait"}], "answer": "B", "note": "Waiting (Present participle clause – active)"}, {"id": 3, "type": "mcq", "part": "I", "stem": "Doctors strongly recommend that teenagers cut down ________ sugary soft drinks to prevent obesity and diabetes.", "options": [{"label": "A", "text": "on"}, {"label": "B", "text": "from"}, {"label": "C", "text": "with"}, {"label": "D", "text": "off"}], "answer": "A", "note": "cut down on (Phrasal verb – Unit 1)"}, {"id": 4, "type": "mcq", "part": "I", "stem": "Thanks to advances in healthcare and nutrition, average life ________ around the world has increased steadily.", "options": [{"label": "A", "text": "expectation"}, {"label": "B", "text": "expectant"}, {"label": "C", "text": "expectancy"}, {"label": "D", "text": "expecting"}], "answer": "C", "note": "life expectancy (Collocation – Unit 1)"}, {"id": 5, "type": "mcq", "part": "I", "stem": "________ in excessive amounts, carbon dioxide traps heat in the atmosphere and accelerates global warming.", "options": [{"label": "A", "text": "Releasing"}, {"label": "B", "text": "Release"}, {"label": "C", "text": "To release"}, {"label": "D", "text": "Released"}], "answer": "D", "note": "Released (Past participle clause – passive)"}, {"id": 6, "type": "mcq", "part": "I", "stem": "________ in community volunteer programmes helps high school students build confidence and teamwork skills.", "options": [{"label": "A", "text": "Participate"}, {"label": "B", "text": "Participating"}, {"label": "C", "text": "Participated"}, {"label": "D", "text": "To participating"}], "answer": "B", "note": "Participating (Gerund as subject)"}, {"id": 7, "type": "mcq", "part": "I", "stem": "When my grandfather was a teenager, he ________ walk six kilometres to school every morning because there was no public transport.", "options": [{"label": "A", "text": "must"}, {"label": "B", "text": "has to"}, {"label": "C", "text": "should"}, {"label": "D", "text": "had to"}], "answer": "D", "note": "had to (Past obligation)"}, {"id": 8, "type": "mcq", "part": "I", "stem": "Solar and wind power are clean, ________ energy sources that do not produce harmful greenhouse gases.", "options": [{"label": "A", "text": "renewable"}, {"label": "B", "text": "current"}, {"label": "C", "text": "balanced"}, {"label": "D", "text": "traditional"}], "answer": "A", "note": "renewable (Unit 5 vocab)"}, {"id": 9, "type": "mcq", "part": "I", "stem": "The ASEAN Youth Cultural Festival aims to raise young people's ________ of regional traditions and heritage.", "options": [{"label": "A", "text": "attention"}, {"label": "B", "text": "awareness"}, {"label": "C", "text": "interest"}, {"label": "D", "text": "attitude"}], "answer": "B", "note": "raise awareness of (Collocation – Unit 4)"}, {"id": 10, "type": "mcq", "part": "I", "stem": "Your idea to create a rooftop vegetable garden at school ________ amazing! Let's present it to the principal.", "options": [{"label": "A", "text": "tastes"}, {"label": "B", "text": "smells"}, {"label": "C", "text": "sounds"}, {"label": "D", "text": "feels"}], "answer": "C", "note": "sounds (Linking verb + adj)"}, {"id": 11, "type": "mcq", "part": "I", "stem": "Have you ever considered ________ for an ASEAN student exchange scholarship next summer?", "options": [{"label": "A", "text": "apply"}, {"label": "B", "text": "to apply"}, {"label": "C", "text": "applying"}, {"label": "D", "text": "to applying"}], "answer": "C", "note": "consider + V-ing (Gerund as object)"}, {"id": 12, "type": "mcq", "part": "I", "stem": "To handle rapid population growth, the city is investing heavily in modern ________ such as metro lines, bridges, and clean water networks.", "options": [{"label": "A", "text": "architecture"}, {"label": "B", "text": "atmosphere"}, {"label": "C", "text": "privacy"}, {"label": "D", "text": "infrastructure"}], "answer": "D", "note": "infrastructure (Unit 3 vocab)"}]}, "II": {"title": "II. Word Formation", "instruction": "Give the correct form of the words in brackets. (1.25 pts)", "questions": [{"id": 13, "type": "wordform", "part": "II", "stem": "Extreme heatwaves and rising sea levels are among the most serious ____________________ of climate change.", "cue": "CONSEQUENT", "answer": "consequences", "accepted": ["consequences"]}, {"id": 14, "type": "wordform", "part": "II", "stem": "Urban planners are working hard to design a more ____________________ transport system that reduces air pollution.", "cue": "SUSTAIN", "answer": "sustainable", "accepted": ["sustainable"]}, {"id": 15, "type": "wordform", "part": "II", "stem": "There are often ____________________ between parents and teenagers over hairstyles, fashion, and career choices.", "cue": "AGREE", "answer": "disagreements", "accepted": ["disagreements"]}, {"id": 16, "type": "wordform", "part": "II", "stem": "Cutting carbon ____________________ from coal-fired power stations is essential to slow down global warming.", "cue": "EMIT", "answer": "emissions", "accepted": ["emissions"]}, {"id": 17, "type": "wordform", "part": "II", "stem": "Twelve student ____________________ from ASEAN member states attended the regional leadership summit in Ha Noi.", "cue": "REPRESENT", "answer": "representatives", "accepted": ["representatives"]}]}, "III": {"title": "III. Verb Formation", "instruction": "Give the correct form of the verbs in brackets. (1.25 pts)", "questions": [{"id": 18, "type": "verbform", "part": "III", "stem": "We ____________________ our relatives in the countryside since we moved to Da Nang two years ago.", "cue": "not visit", "answer": "haven't visited", "accepted": ["haven't visited", "have not visited"]}, {"id": 19, "type": "verbform", "part": "III", "stem": "____________________ that burning coal causes severe air pollution, the country decided to invest in wind farms.", "cue": "realise", "answer": "Realising", "accepted": ["Realising"]}, {"id": 20, "type": "verbform", "part": "III", "stem": "I am really looking forward to ____________________ the ASEAN Youth Forum in Bangkok next month.", "cue": "attend", "answer": "attending", "accepted": ["attending"]}, {"id": 21, "type": "verbform", "part": "III", "stem": "____________________ with smart lighting and solar panels, the new library uses far less electricity than older buildings.", "cue": "build", "answer": "Built", "accepted": ["Built"]}, {"id": 22, "type": "verbform", "part": "III", "stem": "Look! The students ____________________ a wonderful time performing traditional dances at the cultural fair.", "cue": "have", "answer": "are having", "accepted": ["are having"]}]}, "IV": {"title": "IV. Reading — Gap-Filling", "instruction": "Read the following passage and choose the best answer A, B, C, or D for each numbered blank. (1.25 pts)", "passageTitle": "THE FOUNDATIONS OF A HEALTHY DIET", "paragraphs": ["Maintaining a healthy diet throughout life helps protect people against malnutrition as well as chronic conditions such as heart disease and diabetes. According to nutrition experts, the foundation of any healthy diet is a wide **(23)** ________ of unprocessed and minimally processed foods that are low in unhealthy fats, free sugars, and sodium.", "Carbohydrates should come mainly from whole grains, vegetables, fruits, and pulses such as lentils and beans. Everyone over the age of ten should aim to eat at least 400 grams of fruits and vegetables every day. **(24)** ________, people should also consume at least 25 grams of natural dietary fibre daily to support digestion.", "It is equally important to pay attention **(25)** ________ the amount of sugar and fat we eat. Free sugars—including sugars added to drinks, snacks, and even fruit juices—should make up less than 10% of total daily energy intake. Furthermore, diets containing large amounts of highly **(26)** ________ foods are closely linked to negative health outcomes. **(27)** ________ saturated fats and choosing unsaturated fats from fish, nuts, and olive oil can make a lasting difference to our long-term well-being."], "source": {"label": "Adapted from World Health Organization (WHO), \"Healthy diet\"", "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"}, "questions": [{"id": 23, "type": "gapfill", "part": "IV", "stem": "Blank (23)", "options": [{"label": "A", "text": "variety"}, {"label": "B", "text": "various"}, {"label": "C", "text": "vary"}, {"label": "D", "text": "variously"}], "answer": "A", "note": "variety"}, {"id": 24, "type": "gapfill", "part": "IV", "stem": "Blank (24)", "options": [{"label": "A", "text": "However"}, {"label": "B", "text": "Otherwise"}, {"label": "C", "text": "In addition"}, {"label": "D", "text": "Although"}], "answer": "C", "note": "In addition"}, {"id": 25, "type": "gapfill", "part": "IV", "stem": "Blank (25)", "options": [{"label": "A", "text": "for"}, {"label": "B", "text": "to"}, {"label": "C", "text": "on"}, {"label": "D", "text": "with"}], "answer": "B", "note": "to"}, {"id": 26, "type": "gapfill", "part": "IV", "stem": "Blank (26)", "options": [{"label": "A", "text": "processed"}, {"label": "B", "text": "renewable"}, {"label": "C", "text": "liveable"}, {"label": "D", "text": "traditional"}], "answer": "A", "note": "processed"}, {"id": 27, "type": "gapfill", "part": "IV", "stem": "Blank (27)", "options": [{"label": "A", "text": "Limit"}, {"label": "B", "text": "Limited"}, {"label": "C", "text": "Limiting"}, {"label": "D", "text": "To limiting"}], "answer": "C", "note": "Limiting"}]}, "V": {"title": "V. Reading — Comprehension", "instruction": "Read the following passage and choose the best answer A, B, C, or D to each question. (1.25 pts)", "passageTitle": "HUMAN ACTIVITIES AND THE GREENHOUSE EFFECT", "paragraphs": ["Scientists agree that human activities have been the primary driver of the global warming trend observed since the mid-20th century. This warming occurs because human actions expand the natural \"greenhouse effect\"—a process in which certain gases in Earth's atmosphere trap heat radiating from the planet's surface toward space.", "When sunlight reaches Earth, about half of the light energy passes through the air and clouds to the surface, where it is absorbed and later radiated back as infrared heat. Roughly 90% of this outgoing heat is absorbed by greenhouse gases and re-radiated in all directions, slowing heat loss to space. The major heat-trapping gases include carbon dioxide (CO<sub>2</sub>), methane, nitrous oxide, and chlorofluorocarbons. **They** act like a thermal blanket around the planet.", "Carbon dioxide enters the atmosphere through both natural events, such as volcanic eruptions, and human activities like burning fossil fuels and cutting down forests. Methane is another powerful greenhouse gas. In addition to coming from natural wetlands, methane is released from landfills, rice farming, livestock digestion, and leaks during fossil fuel production. Nitrous oxide is mainly produced by agricultural fertilizers and burning vegetation.", "Although the Sun has influenced climate changes in the distant past, scientific evidence clearly shows that current global warming cannot be explained by changes in solar energy. Climate models can only reproduce the rapid rise in temperatures over the past century when the sharp increase in human-caused greenhouse gases is included."], "source": {"label": "Adapted from NASA Science, \"The Causes of Climate Change\"", "url": "https://science.nasa.gov/climate-change/causes/"}, "questions": [{"id": 28, "type": "reading", "part": "V", "stem": "What is the best title for the passage?", "options": [{"label": "A", "text": "Natural Volcanic Eruptions and the Sun"}, {"label": "B", "text": "How Human Activities Intensify Global Warming"}, {"label": "C", "text": "The History of Agricultural Fertilizers"}, {"label": "D", "text": "Ways to Reduce Electricity Use at Home"}], "answer": "B", "note": ""}, {"id": 29, "type": "reading", "part": "V", "stem": "The word **\"They\"** in paragraph 2 refers to ________.", "options": [{"label": "A", "text": "clouds"}, {"label": "B", "text": "volcanic eruptions"}, {"label": "C", "text": "greenhouse gases"}, {"label": "D", "text": "climate models"}], "answer": "C", "note": ""}, {"id": 30, "type": "reading", "part": "V", "stem": "According to paragraph 2, what happens to about 90% of the infrared heat radiated from Earth's surface?", "options": [{"label": "A", "text": "It escapes directly into outer space."}, {"label": "B", "text": "It is absorbed and re-radiated by greenhouse gases."}, {"label": "C", "text": "It is blocked completely by clouds before reaching the ground."}, {"label": "D", "text": "It is converted into sunlight by the atmosphere."}], "answer": "B", "note": ""}, {"id": 31, "type": "reading", "part": "V", "stem": "According to paragraph 3, which of the following is mentioned as a human-related source of methane?", "options": [{"label": "A", "text": "Volcanic eruptions"}, {"label": "B", "text": "Solar energy"}, {"label": "C", "text": "Landfills and rice farming"}, {"label": "D", "text": "Commercial fertilizers"}], "answer": "C", "note": ""}, {"id": 32, "type": "reading", "part": "V", "stem": "Which of the following is **NOT true** according to the passage?", "options": [{"label": "A", "text": "Global warming has been driven mainly by human activities since the mid-20th century."}, {"label": "B", "text": "Burning fossil fuels and deforestation release carbon dioxide into the air."}, {"label": "C", "text": "Nitrous oxide is linked to farming practices and burning vegetation."}, {"label": "D", "text": "Changes in solar energy alone can explain the rapid warming of the past century."}], "answer": "D", "note": ""}]}, "VI": {"title": "VI. Writing", "instruction": "A. Rewrite the sentences without changing their meaning (Q33–37). B. Build complete sentences from the given cues (Q38–40). (2.0 pts)", "questions": [{"id": 33, "type": "rewrite", "part": "VI", "stem": "If solar energy is used widely, it can help reduce our dependence on fossil fuels.", "starter": "Used", "answer": "Used widely, solar energy can help reduce our dependence on fossil fuels.", "accepted": ["Used widely, solar energy can help reduce our dependence on fossil fuels."]}, {"id": 34, "type": "rewrite", "part": "VI", "stem": "She last visited her grandparents in Quang Nam three months ago.", "starter": "She hasn't", "answer": "She hasn't visited her grandparents in Quang Nam for three months.", "accepted": ["She hasn't visited her grandparents in Quang Nam for three months."]}, {"id": 35, "type": "rewrite", "part": "VI", "stem": "It is against the school rules to use mobile phones during the final exam.", "starter": "Students", "answer": "Students mustn't use mobile phones during the final exam.", "accepted": ["Students mustn't use mobile phones during the final exam."]}, {"id": 36, "type": "rewrite", "part": "VI", "stem": "It is rewarding to take part in an ASEAN youth volunteer programme.", "starter": "Taking", "answer": "Taking part in an ASEAN youth volunteer programme is rewarding.", "accepted": ["Taking part in an ASEAN youth volunteer programme is rewarding."]}, {"id": 37, "type": "rewrite", "part": "VI", "stem": "When I heard his voice on the phone, I thought he was exhausted.", "starter": "He sounded", "answer": "He sounded exhausted on the phone.", "accepted": ["He sounded exhausted on the phone.", "He sounded exhausted when I heard his voice on the phone."]}, {"id": 38, "type": "build", "part": "VI", "stem": "Learn / other cultures / be / one / main benefits / join / ASEAN exchange programmes.", "starter": "", "answer": "Learning about other cultures is one of the main benefits of joining ASEAN exchange programmes.", "accepted": ["Learning about other cultures is one of the main benefits of joining ASEAN exchange programmes."]}, {"id": 39, "type": "build", "part": "VI", "stem": "Encourage / our teacher, / we / start / campaign / cut down / plastic waste / last month.", "starter": "", "answer": "Encouraged by our teacher, we started a campaign to cut down on plastic waste last month.", "accepted": ["Encouraged by our teacher, we started a campaign to cut down on plastic waste last month."]}, {"id": 40, "type": "build", "part": "VI", "stem": "Teenagers / should / talk / parents / openly / instead / keep / problems / secret.", "starter": "", "answer": "Teenagers should talk to their parents openly instead of keeping their problems secret.", "accepted": ["Teenagers should talk to their parents openly instead of keeping their problems secret."]}]}}}, {"id": 2, "title": "Practice Test 2", "subtitle": "Units 1–5 • Reading: Generation Gap (Pew) & Smart Cities (WEF)", "units": ["Unit 2: Generation Gap", "Unit 3: Future Cities"], "durationMinutes": 60, "parts": {"I": {"title": "I. Multiple Choice", "instruction": "Choose the best answer A, B, C, or D to complete the sentences. (3.0 pts)", "questions": [{"id": 1, "type": "mcq", "part": "I", "stem": "Since the local authority expanded the network of cycle paths, traffic congestion in the city centre ________ considerably.", "options": [{"label": "A", "text": "drops"}, {"label": "B", "text": "dropped"}, {"label": "C", "text": "has dropped"}, {"label": "D", "text": "was dropping"}], "answer": "C", "note": "has dropped (Present perfect with Since)"}, {"id": 2, "type": "mcq", "part": "I", "stem": "________ by the youth leader, the volunteers launched a tree-planting campaign along the river.", "options": [{"label": "A", "text": "Encouraging"}, {"label": "B", "text": "Encouraged"}, {"label": "C", "text": "To encourage"}, {"label": "D", "text": "Having encouraged"}], "answer": "B", "note": "Encouraged (Past participle clause – passive)"}, {"id": 3, "type": "mcq", "part": "I", "stem": "Parents and teenagers frequently argue ________ screen time, study habits, and bedtime routines.", "options": [{"label": "A", "text": "over"}, {"label": "B", "text": "with"}, {"label": "C", "text": "at"}, {"label": "D", "text": "to"}], "answer": "A", "note": "argue over (Collocation – Unit 2)"}, {"id": 4, "type": "mcq", "part": "I", "stem": "Growing up with smartphones and the internet, Generation Z are often described as ________.", "options": [{"label": "A", "text": "extended families"}, {"label": "B", "text": "cultural values"}, {"label": "C", "text": "digital natives"}, {"label": "D", "text": "generation gaps"}], "answer": "C", "note": "digital natives (Unit 2 vocab)"}, {"id": 5, "type": "mcq", "part": "I", "stem": "Smart ________ placed along major roads can monitor air quality and adjust traffic lights automatically.", "options": [{"label": "A", "text": "card readers"}, {"label": "B", "text": "skyscrapers"}, {"label": "C", "text": "cycle paths"}, {"label": "D", "text": "sensors"}], "answer": "D", "note": "sensors (Unit 3 vocab)"}, {"id": 6, "type": "mcq", "part": "I", "stem": "Joining the regional debate competition in Malaysia was truly ________; I learned so much about my peers' perspectives.", "options": [{"label": "A", "text": "eye-opening"}, {"label": "B", "text": "high-rise"}, {"label": "C", "text": "heat-trapping"}, {"label": "D", "text": "problem-solving"}], "answer": "A", "note": "eye-opening (Unit 4 vocab)"}, {"id": 7, "type": "mcq", "part": "I", "stem": "You ________ bring your own lunch to the workshop; the organisers have already arranged catering for everyone.", "options": [{"label": "A", "text": "mustn't"}, {"label": "B", "text": "don't have to"}, {"label": "C", "text": "have to"}, {"label": "D", "text": "must"}], "answer": "B", "note": "don't have to (Lack of obligation)"}, {"id": 8, "type": "mcq", "part": "I", "stem": "One of ASEAN's core objectives is ________ regional peace, stability, and economic cooperation.", "options": [{"label": "A", "text": "promoted"}, {"label": "B", "text": "promote"}, {"label": "C", "text": "to promoting"}, {"label": "D", "text": "promoting"}], "answer": "D", "note": "promoting (Gerund as complement)"}, {"id": 9, "type": "mcq", "part": "I", "stem": "Ending ________ is a top priority because forests absorb huge amounts of carbon dioxide from the atmosphere.", "options": [{"label": "A", "text": "deforestation"}, {"label": "B", "text": "landfill"}, {"label": "C", "text": "emission"}, {"label": "D", "text": "farming"}], "answer": "A", "note": "deforestation (Unit 5 vocab)"}, {"id": 10, "type": "mcq", "part": "I", "stem": "I ________ about applying for a summer internship at a green architecture firm. What is your advice?", "options": [{"label": "A", "text": "think"}, {"label": "B", "text": "thought"}, {"label": "C", "text": "am thinking"}, {"label": "D", "text": "have thought"}], "answer": "C", "note": "am thinking (Dynamic use: considering)"}, {"id": 11, "type": "mcq", "part": "I", "stem": "Since joining ASEAN in 1995, Viet Nam has made significant ________ to regional solidarity and development.", "options": [{"label": "A", "text": "compliments"}, {"label": "B", "text": "contributions"}, {"label": "C", "text": "celebrations"}, {"label": "D", "text": "proposals"}], "answer": "B", "note": "contributions (Collocation – Unit 4)"}, {"id": 12, "type": "mcq", "part": "I", "stem": "Methane from livestock farming and ________ waste is a far more potent greenhouse gas than carbon dioxide in the short term.", "options": [{"label": "A", "text": "farmland"}, {"label": "B", "text": "fossil"}, {"label": "C", "text": "heat-trapping"}, {"label": "D", "text": "landfill"}], "answer": "D", "note": "landfill (Unit 5 vocab)"}]}, "II": {"title": "II. Word Formation", "instruction": "Give the correct form of the words in brackets. (1.25 pts)", "questions": [{"id": 13, "type": "wordform", "part": "II", "stem": "Eating a ____________________ diet rich in fresh fruit, vegetables, and whole grains helps boost your immune system.", "cue": "BALANCE", "answer": "balanced", "accepted": ["balanced"]}, {"id": 14, "type": "wordform", "part": "II", "stem": "A truly ____________________ city should offer safe pedestrian zones, affordable housing, and abundant green spaces.", "cue": "LIVE", "answer": "liveable", "accepted": ["liveable"]}, {"id": 15, "type": "wordform", "part": "II", "stem": "Younger generations are naturally ____________________ about emerging digital tools and enjoy experimenting with them.", "cue": "CURIOSITY", "answer": "curious", "accepted": ["curious"]}, {"id": 16, "type": "wordform", "part": "II", "stem": "Human activities are primarily ____________________ for the rapid increase in global average temperatures.", "cue": "RESPONSIBILITY", "answer": "responsible", "accepted": ["responsible"]}, {"id": 17, "type": "wordform", "part": "II", "stem": "Youth volunteers play a vital role in the ____________________ of disadvantaged rural communities across Southeast Asia.", "cue": "DEVELOP", "answer": "development", "accepted": ["development"]}]}, "III": {"title": "III. Verb Formation", "instruction": "Give the correct form of the verbs in brackets. (1.25 pts)", "questions": [{"id": 18, "type": "verbform", "part": "III", "stem": "Since the city introduced electric buses, public transport ____________________ much more popular with commuters.", "cue": "become", "answer": "has become", "accepted": ["has become"]}, {"id": 19, "type": "verbform", "part": "III", "stem": "____________________ how to solve the technical error, the student asked his ICT teacher for guidance.", "cue": "not know", "answer": "Not knowing", "accepted": ["Not knowing"]}, {"id": 20, "type": "verbform", "part": "III", "stem": "This soup ____________________ strange; I think we should not eat it.", "cue": "smell", "answer": "smells", "accepted": ["smells"]}, {"id": 21, "type": "verbform", "part": "III", "stem": "Teenagers should avoid ____________________ too many hours scrolling on social media late at night.", "cue": "spend", "answer": "spending", "accepted": ["spending"]}, {"id": 22, "type": "verbform", "part": "III", "stem": "____________________ about coastal flooding, several families decided to relocate to higher ground.", "cue": "worry", "answer": "Worried", "accepted": ["Worried"]}]}, "IV": {"title": "IV. Reading — Gap-Filling", "instruction": "Read the following passage and choose the best answer A, B, C, or D for each numbered blank. (1.25 pts)", "passageTitle": "GENERATIONS APART — AND TOGETHER", "paragraphs": ["People often assume that the generation gap between young adults and older generations is as wide as a canyon. Surveys show that more than two-thirds of the public believe younger and older people hold very different **(23)** ________ on music, social tolerance, and lifestyle choices.", "**(24)** ________ these visible differences do not always lead to bitter family conflicts. Research indicates that parents today actually have fewer serious arguments with their children and spend more quality time with them than previous generations did. In fact, when asked about their daily lives, fewer than half of parents and young adults aged 16 to 24 report having major disagreements **(25)** ________ each other regularly.", "Surprisingly, different age groups often share mutual respect on core values. Nearly three-quarters of respondents—including a clear majority of young people—agree that older adults have a strong work ethic, **(26)** ________ many older adults recognise that younger generations are more open-minded. Understanding that differences do not have to mean conflict is the key to **(27)** ________ healthier relationships across generations."], "source": {"label": "Adapted from Pew Research Center, \"II. Generations Apart — and Together\"", "url": "https://www.pewresearch.org/social-trends/2009/08/12/ii-generations-apart-and-together/"}, "questions": [{"id": 23, "type": "gapfill", "part": "IV", "stem": "Blank (23)", "options": [{"label": "A", "text": "views"}, {"label": "B", "text": "influences"}, {"label": "C", "text": "nutrients"}, {"label": "D", "text": "emissions"}], "answer": "A", "note": "views"}, {"id": 24, "type": "gapfill", "part": "IV", "stem": "Blank (24)", "options": [{"label": "A", "text": "Because"}, {"label": "B", "text": "Therefore"}, {"label": "C", "text": "However"}, {"label": "D", "text": "Although"}], "answer": "C", "note": "However"}, {"id": 25, "type": "gapfill", "part": "IV", "stem": "Blank (25)", "options": [{"label": "A", "text": "on"}, {"label": "B", "text": "with"}, {"label": "C", "text": "at"}, {"label": "D", "text": "for"}], "answer": "B", "note": "with"}, {"id": 26, "type": "gapfill", "part": "IV", "stem": "Blank (26)", "options": [{"label": "A", "text": "while"}, {"label": "B", "text": "despite"}, {"label": "C", "text": "so"}, {"label": "D", "text": "unless"}], "answer": "A", "note": "while"}, {"id": 27, "type": "gapfill", "part": "IV", "stem": "Blank (27)", "options": [{"label": "A", "text": "build"}, {"label": "B", "text": "built"}, {"label": "C", "text": "building"}, {"label": "D", "text": "to build"}], "answer": "C", "note": "building"}]}, "V": {"title": "V. Reading — Comprehension", "instruction": "Read the following passage and choose the best answer A, B, C, or D to each question. (1.25 pts)", "passageTitle": "SHAPING SUSTAINABLE AND RESILIENT CITIES", "paragraphs": ["By 2050, rapid urbanisation is projected to add 1.2 billion people to cities across Asia and the Pacific. While cities are engines of opportunity, this massive growth puts intense pressure on urban infrastructure and essential services such as clean water, affordable housing, and reliable energy.", "Cities also sit at the centre of the climate challenge. Today, urban areas account for more than 70% of global carbon dioxide emissions, mainly coming from transport and buildings. To build cities of the future that are green, safe, and inclusive, urban leaders need to move beyond traditional management and embrace collaboration, innovation, and long-term planning.", "Several Asian cities are already showing what is possible. In Thailand, Bangkok has adopted an open government approach—using open data and public dialogue—to build trust and involve citizens and businesses in its green transformation. In Japan, Yokohama is integrating digital tools through its Smart City initiative to engage residents and cut greenhouse gas emissions while ensuring that urban growth benefits everyone.", "Experts emphasise that digital technology and artificial intelligence can help urban planners reimagine how future cities operate. However, technology alone is not enough. **It** must be combined with strong governance and active citizen participation so that cities become both sustainable and liveable for all residents."], "source": {"label": "Adapted from World Economic Forum, \"Shaping cities of the future to be inclusive, sustainable and resilient\"", "url": "https://www.weforum.org/stories/built-environment-and-infrastructure/shaping-cities-future-inclusive-sustainable-and-resilient"}, "questions": [{"id": 28, "type": "reading", "part": "V", "stem": "What is the main purpose of the passage?", "options": [{"label": "A", "text": "To explain why people are moving out of Asian cities"}, {"label": "B", "text": "To discuss the challenges of urbanisation and how cities can become sustainable"}, {"label": "C", "text": "To compare the populations of Bangkok and Yokohama"}, {"label": "D", "text": "To argue that artificial intelligence will replace city leaders"}], "answer": "B", "note": ""}, {"id": 29, "type": "reading", "part": "V", "stem": "According to paragraph 2, what are the main sources of CO<sub>2</sub> emissions in cities?", "options": [{"label": "A", "text": "Clean water networks and parks"}, {"label": "B", "text": "Public dialogue and open data"}, {"label": "C", "text": "Transport and buildings"}, {"label": "D", "text": "Farming and deforestation"}], "answer": "C", "note": ""}, {"id": 30, "type": "reading", "part": "V", "stem": "How is Bangkok involving citizens in its green transformation?", "options": [{"label": "A", "text": "By banning all private cars from the city centre"}, {"label": "B", "text": "By using open data and public dialogue"}, {"label": "C", "text": "By relocating 1.2 billion people to rural areas"}, {"label": "D", "text": "By building only high-rise apartment blocks"}], "answer": "B", "note": ""}, {"id": 31, "type": "reading", "part": "V", "stem": "The word **\"It\"** in the last paragraph refers to ________.", "options": [{"label": "A", "text": "technology"}, {"label": "B", "text": "governance"}, {"label": "C", "text": "participation"}, {"label": "D", "text": "growth"}], "answer": "A", "note": ""}, {"id": 32, "type": "reading", "part": "V", "stem": "Which of the following is **NOT true** according to the passage?", "options": [{"label": "A", "text": "Asia-Pacific cities are expected to gain 1.2 billion residents by 2050."}, {"label": "B", "text": "Cities currently produce over 70% of global carbon dioxide emissions."}, {"label": "C", "text": "Yokohama uses digital tools in its Smart City initiative to lower emissions."}, {"label": "D", "text": "Technology by itself is sufficient to make future cities sustainable and liveable."}], "answer": "D", "note": ""}]}, "VI": {"title": "VI. Writing", "instruction": "A. Rewrite the sentences without changing their meaning (Q33–37). B. Build complete sentences from the given cues (Q38–40). (2.0 pts)", "questions": [{"id": 33, "type": "rewrite", "part": "VI", "stem": "Because they were worried about air pollution, the city council decided to expand pedestrian zones.", "starter": "Worried", "answer": "Worried about air pollution, the city council decided to expand pedestrian zones.", "accepted": ["Worried about air pollution, the city council decided to expand pedestrian zones."]}, {"id": 34, "type": "rewrite", "part": "VI", "stem": "We haven't had a big family reunion for three years.", "starter": "The last time", "answer": "The last time we had a big family reunion was three years ago.", "accepted": ["The last time we had a big family reunion was three years ago."]}, {"id": 35, "type": "rewrite", "part": "VI", "stem": "Why don't we organise a workshop on healthy eating habits for Grade 11 students?", "starter": "I suggest", "answer": "I suggest organising a workshop on healthy eating habits for Grade 11 students.", "accepted": ["I suggest organising a workshop on healthy eating habits for Grade 11 students."]}, {"id": 36, "type": "rewrite", "part": "VI", "stem": "My parents forced me to finish all my homework before using the computer when I was 14.", "starter": "When I was 14, I", "answer": "When I was 14, I had to finish all my homework before using the computer.", "accepted": ["When I was 14, I had to finish all my homework before using the computer."]}, {"id": 37, "type": "rewrite", "part": "VI", "stem": "It took Nam ninety minutes to prepare his slides on ASEAN cultural heritage.", "starter": "Nam spent", "answer": "Nam spent ninety minutes preparing his slides on ASEAN cultural heritage.", "accepted": ["Nam spent ninety minutes preparing his slides on ASEAN cultural heritage."]}, {"id": 38, "type": "build", "part": "VI", "stem": "Viet Nam / be / active member / ASEAN / since / 1995 / and / make / great contributions / region.", "starter": "", "answer": "Viet Nam has been an active member of ASEAN since 1995 and has made great contributions to the region.", "accepted": ["Viet Nam has been an active member of ASEAN since 1995 and has made great contributions to the region."]}, {"id": 39, "type": "build", "part": "VI", "stem": "In / smart city, / sensors / install / streets / collect / real-time data / traffic / air quality.", "starter": "", "answer": "In a smart city, sensors are installed on the streets to collect real-time data on traffic and air quality.", "accepted": ["In a smart city, sensors are installed on the streets to collect real-time data on traffic and air quality."]}, {"id": 40, "type": "build", "part": "VI", "stem": "Know / methane / be / powerful / greenhouse gas, / my family / decide / waste / less food.", "starter": "", "answer": "Knowing that methane is a powerful greenhouse gas, my family decided to waste less food.", "accepted": ["Knowing that methane is a powerful greenhouse gas, my family decided to waste less food."]}]}}}, {"id": 3, "title": "Practice Test 3", "subtitle": "Units 1–5 • Reading: ASEAN Youth (ASEAN.org) & Physical Activity (WHO)", "units": ["Unit 4: ASEAN & Viet Nam", "Unit 1: Healthy Life"], "durationMinutes": 60, "parts": {"I": {"title": "I. Multiple Choice", "instruction": "Choose the best answer A, B, C, or D to complete the sentences. (3.0 pts)", "questions": [{"id": 1, "type": "mcq", "part": "I", "stem": "So far this year, our city ________ three new public parks and over ten kilometres of bike lanes.", "options": [{"label": "A", "text": "builds"}, {"label": "B", "text": "built"}, {"label": "C", "text": "has built"}, {"label": "D", "text": "had built"}], "answer": "C", "note": "has built (Present perfect with So far)"}, {"id": 2, "type": "mcq", "part": "I", "stem": "________ live on the ASEAN official webpage, the youth talk show attracted thousands of viewers across Southeast Asia.", "options": [{"label": "A", "text": "Streamed"}, {"label": "B", "text": "Streaming"}, {"label": "C", "text": "To stream"}, {"label": "D", "text": "Stream"}], "answer": "A", "note": "Streamed (Past participle clause – passive)"}, {"id": 3, "type": "mcq", "part": "I", "stem": "Grandparents play an essential role in passing down ________ such as respect for elders and family solidarity.", "options": [{"label": "A", "text": "screen time"}, {"label": "B", "text": "cultural values"}, {"label": "C", "text": "digital natives"}, {"label": "D", "text": "generation gaps"}], "answer": "B", "note": "cultural values (Unit 2 vocab)"}, {"id": 4, "type": "mcq", "part": "I", "stem": "The regional seminar will address ________ issues facing young people today, including climate change and digital literacy.", "options": [{"label": "A", "text": "renewable"}, {"label": "B", "text": "current"}, {"label": "C", "text": "traditional"}, {"label": "D", "text": "balanced"}], "answer": "B", "note": "current (Unit 4 vocab)"}, {"id": 5, "type": "mcq", "part": "I", "stem": "Burning fossil fuels for electricity ________ enormous amounts of carbon dioxide into the air.", "options": [{"label": "A", "text": "limits"}, {"label": "B", "text": "operates"}, {"label": "C", "text": "reduces"}, {"label": "D", "text": "releases"}], "answer": "D", "note": "releases (Unit 5 vocab)"}, {"id": 6, "type": "mcq", "part": "I", "stem": "The students walked along the coastline, ________ plastic bottles and sorting them into recycling bags.", "options": [{"label": "A", "text": "picking up"}, {"label": "B", "text": "picked up"}, {"label": "C", "text": "being picked up"}, {"label": "D", "text": "pick up"}], "answer": "A", "note": "picking up (Present participle clause)"}, {"id": 7, "type": "mcq", "part": "I", "stem": "You ________ eat too much salty fast food if you want to keep your blood pressure healthy.", "options": [{"label": "A", "text": "must"}, {"label": "B", "text": "have to"}, {"label": "C", "text": "shouldn't"}, {"label": "D", "text": "don't have to"}], "answer": "C", "note": "shouldn't (Advice)"}, {"id": 8, "type": "mcq", "part": "I", "stem": "The youth leadership camp helps participants develop essential ________ skills for future teamwork.", "options": [{"label": "A", "text": "leader"}, {"label": "B", "text": "lead"}, {"label": "C", "text": "leading"}, {"label": "D", "text": "leadership"}], "answer": "D", "note": "leadership (Unit 4 vocab)"}, {"id": 9, "type": "mcq", "part": "I", "stem": "Because smart city systems collect huge amounts of personal data, some residents worry about their ________.", "options": [{"label": "A", "text": "infrastructure"}, {"label": "B", "text": "privacy"}, {"label": "C", "text": "architecture"}, {"label": "D", "text": "transport"}], "answer": "B", "note": "privacy (Unit 3 vocab)"}, {"id": 10, "type": "mcq", "part": "I", "stem": "My sister is very keen on ________ for environmental clean-up projects in our neighbourhood.", "options": [{"label": "A", "text": "volunteer"}, {"label": "B", "text": "to volunteer"}, {"label": "C", "text": "volunteering"}, {"label": "D", "text": "volunteered"}], "answer": "C", "note": "keen on + V-ing (Gerund)"}, {"id": 11, "type": "mcq", "part": "I", "stem": "This herbal tea ________ delicious! Did you add fresh ginger and honey?", "options": [{"label": "A", "text": "tastes"}, {"label": "B", "text": "sounds"}, {"label": "C", "text": "looks"}, {"label": "D", "text": "is tasting"}], "answer": "A", "note": "tastes (Linking verb – stative)"}, {"id": 12, "type": "mcq", "part": "I", "stem": "To fight global warming effectively, countries need to switch from coal plants to ________ energy sources.", "options": [{"label": "A", "text": "fossil"}, {"label": "B", "text": "clean"}, {"label": "C", "text": "landfill"}, {"label": "D", "text": "heat-trapping"}], "answer": "B", "note": "clean (Unit 5 vocab)"}]}, "II": {"title": "II. Word Formation", "instruction": "Give the correct form of the words in brackets. (1.25 pts)", "questions": [{"id": 13, "type": "wordform", "part": "II", "stem": "Regional student exchanges help ____________________ friendship and mutual understanding among ASEAN nations.", "cue": "STRONG", "answer": "strengthen", "accepted": ["strengthen"]}, {"id": 14, "type": "wordform", "part": "II", "stem": "Carbon dioxide and methane are major heat-trapping ____________________ that accelerate climate change.", "cue": "POLLUTE", "answer": "pollutants", "accepted": ["pollutants"]}, {"id": 15, "type": "wordform", "part": "II", "stem": "During Tet, Vietnamese families gather to wish one another good health, happiness, and ____________________.", "cue": "PROSPER", "answer": "prosperity", "accepted": ["prosperity"]}, {"id": 16, "type": "wordform", "part": "II", "stem": "The ASEAN Para Games celebrate the determination and talent of athletes with ____________________.", "cue": "ABLE", "answer": "disabilities", "accepted": ["disabilities"]}, {"id": 17, "type": "wordform", "part": "II", "stem": "Scientists are deeply concerned about the ____________________ temperatures of the world's oceans.", "cue": "RISE", "answer": "rising", "accepted": ["rising"]}]}, "III": {"title": "III. Verb Formation", "instruction": "Give the correct form of the verbs in brackets. (1.25 pts)", "questions": [{"id": 18, "type": "verbform", "part": "III", "stem": "Would you mind ____________________ me proofread my presentation slides about sustainable cities?", "cue": "help", "answer": "helping", "accepted": ["helping"]}, {"id": 19, "type": "verbform", "part": "III", "stem": "Her role as a regional youth ambassador involves ____________________ to several ASEAN countries each year.", "cue": "travel", "answer": "travelling", "accepted": ["travelling", "traveling"]}, {"id": 20, "type": "verbform", "part": "III", "stem": "____________________ for energy, coal emits more carbon dioxide than any other fossil fuel.", "cue": "burn", "answer": "Burnt", "accepted": ["Burnt", "Burned"]}, {"id": 21, "type": "verbform", "part": "III", "stem": "____________________ through the park yesterday morning, we noticed dozens of people doing morning exercise.", "cue": "walk", "answer": "Walking", "accepted": ["Walking"]}, {"id": 22, "type": "verbform", "part": "III", "stem": "Last year, our school ____________________ five outstanding students to a national conference on climate action.", "cue": "send", "answer": "sent", "accepted": ["sent"]}]}, "IV": {"title": "IV. Reading — Gap-Filling", "instruction": "Read the following passage and choose the best answer A, B, C, or D for each numbered blank. (1.25 pts)", "passageTitle": "ASEAN YOUTH VOLUNTEERS SERVING COMMUNITIES", "paragraphs": ["Every year, ASEAN youth volunteer initiatives bring together university students and young leaders from across Southeast Asia to serve local communities. These programmes are designed to develop future-ready youths who are equipped not only with practical skills, **(23)** ________ also with empathy, integrity, and mutual respect.", "During a typical mission, volunteers work in diverse teams to support remote villages. They organise fun learning activities for children, paint school murals, teach basic ICT classes, and assist with community healthcare. For many participants, interacting directly with local residents gives them a meaningful glimpse into daily life in **(24)** ________ neighbouring country.", "Vo Thi Tinh, a young volunteer from Viet Nam, shared that joining the ASEAN volunteer programme was an unforgettable experience. **(25)** ________ the work could be physically demanding at times, collaborating with friends from different nationalities helped her build lasting networks across the region. Applicants who wish to take part should show a strong interest **(26)** ________ community development and be ready to **(27)** ________ fresh ideas to solve regional challenges."], "source": {"label": "Adapted from ASEAN Secretariat, \"ASEAN youth projects spark volunteerism\" & \"Youth Volunteers: Gain Life Skills while Serving Communities\"", "url": "https://asean.org/asean-youth-projects-spark-volunteerism/"}, "questions": [{"id": 23, "type": "gapfill", "part": "IV", "stem": "Blank (23)", "options": [{"label": "A", "text": "and"}, {"label": "B", "text": "or"}, {"label": "C", "text": "but"}, {"label": "D", "text": "so"}], "answer": "C", "note": "but"}, {"id": 24, "type": "gapfill", "part": "IV", "stem": "Blank (24)", "options": [{"label": "A", "text": "a"}, {"label": "B", "text": "an"}, {"label": "C", "text": "the"}, {"label": "D", "text": "Ø (no article)"}], "answer": "A", "note": "a"}, {"id": 25, "type": "gapfill", "part": "IV", "stem": "Blank (25)", "options": [{"label": "A", "text": "Because"}, {"label": "B", "text": "Although"}, {"label": "C", "text": "Despite"}, {"label": "D", "text": "Therefore"}], "answer": "B", "note": "Although"}, {"id": 26, "type": "gapfill", "part": "IV", "stem": "Blank (26)", "options": [{"label": "A", "text": "on"}, {"label": "B", "text": "at"}, {"label": "C", "text": "for"}, {"label": "D", "text": "in"}], "answer": "D", "note": "in"}, {"id": 27, "type": "gapfill", "part": "IV", "stem": "Blank (27)", "options": [{"label": "A", "text": "offer"}, {"label": "B", "text": "offering"}, {"label": "C", "text": "offered"}, {"label": "D", "text": "offers"}], "answer": "A", "note": "offer"}]}, "V": {"title": "V. Reading — Comprehension", "instruction": "Read the following passage and choose the best answer A, B, C, or D to each question. (1.25 pts)", "passageTitle": "STAYING ACTIVE FOR A HEALTHIER FUTURE", "paragraphs": ["Regular physical activity is one of the most effective ways to maintain a long and healthy life. According to the World Health Organization (WHO), physical activity includes not only organised sports and gym workouts, but also everyday movements such as walking, cycling, and doing household chores.", "Staying active brings wide-ranging benefits for both body and mind. In adults, regular exercise lowers the risk of heart disease, type-2 diabetes, and certain cancers. It also supports mental well-being by improving mood, easing symptoms of anxiety and depression, and slowing cognitive decline as people grow older.", "Despite these well-known benefits, physical inactivity remains a serious global concern. Recent global data shows that one in four adolescents aged 11 to 17—roughly 240 million young people—reported having no active days at all in the previous week, where an active day means at least 60 minutes of moderate-to-vigorous activity. Overall, 86% of adolescents had fewer than seven active days per week, with girls generally less active than boys.", "If current trends continue, physical inactivity is projected to cost public healthcare systems nearly US$300 billion between 2020 and 2030. To reverse this trend, WHO urges governments and communities to create safer walking and cycling paths, expand sports opportunities in schools, and encourage active lifestyles from an early age. **These measures** can help millions of young people build lifelong healthy habits."], "source": {"label": "Adapted from World Health Organization (WHO), \"Physical activity\"", "url": "https://www.who.int/news-room/fact-sheets/detail/physical-activity"}, "questions": [{"id": 28, "type": "reading", "part": "V", "stem": "What is the main idea of the passage?", "options": [{"label": "A", "text": "Why gym memberships are too expensive for teenagers"}, {"label": "B", "text": "The health benefits of physical activity and the challenge of global inactivity"}, {"label": "C", "text": "How to train for professional sports competitions"}, {"label": "D", "text": "The differences between walking and household chores"}], "answer": "B", "note": ""}, {"id": 29, "type": "reading", "part": "V", "stem": "According to paragraph 2, how does physical activity benefit mental health?", "options": [{"label": "A", "text": "It completely cures all chronic illnesses."}, {"label": "B", "text": "It replaces the need for a balanced diet."}, {"label": "C", "text": "It improves mood and slows cognitive decline."}, {"label": "D", "text": "It guarantees higher exam scores for adolescents."}], "answer": "C", "note": ""}, {"id": 30, "type": "reading", "part": "V", "stem": "According to paragraph 3, what defines an \"active day\" for an adolescent aged 11–17?", "options": [{"label": "A", "text": "Playing video games for 60 minutes"}, {"label": "B", "text": "Doing at least 60 minutes of moderate-to-vigorous physical activity"}, {"label": "C", "text": "Walking to school once a week"}, {"label": "D", "text": "Exercising seven hours every weekend"}], "answer": "B", "note": ""}, {"id": 31, "type": "reading", "part": "V", "stem": "The phrase **\"These measures\"** in the last paragraph refers to ________.", "options": [{"label": "A", "text": "healthcare costs between 2020 and 2030"}, {"label": "B", "text": "safer walking and cycling paths, school sports, and promoting active lifestyles"}, {"label": "C", "text": "symptoms of anxiety and depression"}, {"label": "D", "text": "organised gym workouts for adults"}], "answer": "B", "note": ""}, {"id": 32, "type": "reading", "part": "V", "stem": "Which of the following is **NOT true** according to the passage?", "options": [{"label": "A", "text": "Everyday activities like cycling and chores count as physical activity."}, {"label": "B", "text": "Around 240 million adolescents aged 11–17 had no active days in the previous week."}, {"label": "C", "text": "Adolescent boys are generally less active than adolescent girls."}, {"label": "D", "text": "Physical inactivity could cost healthcare systems nearly US$300 billion over a decade."}], "answer": "C", "note": ""}]}, "VI": {"title": "VI. Writing", "instruction": "A. Rewrite the sentences without changing their meaning (Q33–37). B. Build complete sentences from the given cues (Q38–40). (2.0 pts)", "questions": [{"id": 33, "type": "rewrite", "part": "VI", "stem": "If fossil fuels are burnt in large quantities, they release huge amounts of CO<sub>2</sub> into the air.", "starter": "Burnt", "answer": "Burnt in large quantities, fossil fuels release huge amounts of CO2 into the air.", "accepted": ["Burnt in large quantities, fossil fuels release huge amounts of CO2 into the air."]}, {"id": 34, "type": "rewrite", "part": "VI", "stem": "It's four years since our school built the rooftop solar system.", "starter": "Our school", "answer": "Our school built the rooftop solar system four years ago.", "accepted": ["Our school built the rooftop solar system four years ago."]}, {"id": 35, "type": "rewrite", "part": "VI", "stem": "Please don't play loud music while I am revising for my English test.", "starter": "Would you mind", "answer": "Would you mind not playing loud music while I am revising for my English test?", "accepted": ["Would you mind not playing loud music while I am revising for my English test?"]}, {"id": 36, "type": "rewrite", "part": "VI", "stem": "As we realised that food waste contributes to methane emissions, we started planning meals carefully.", "starter": "Realising", "answer": "Realising that food waste contributes to methane emissions, we started planning meals carefully.", "accepted": ["Realising that food waste contributes to methane emissions, we started planning meals carefully."]}, {"id": 37, "type": "rewrite", "part": "VI", "stem": "Her responsibility is to coordinate cultural exchange events for ASEAN students.", "starter": "Her responsibility involves", "answer": "Her responsibility involves coordinating cultural exchange events for ASEAN students.", "accepted": ["Her responsibility involves coordinating cultural exchange events for ASEAN students."]}, {"id": 38, "type": "build", "part": "VI", "stem": "Take part / ASEAN youth forums / help / students / develop / leadership / problem-solving skills.", "starter": "", "answer": "Taking part in ASEAN youth forums helps students develop leadership and problem-solving skills.", "accepted": ["Taking part in ASEAN youth forums helps students develop leadership and problem-solving skills."]}, {"id": 39, "type": "build", "part": "VI", "stem": "Countries / should / switch / renewable sources / energy / instead / build / new coal plants.", "starter": "", "answer": "Countries should switch to renewable sources of energy instead of building new coal plants.", "accepted": ["Countries should switch to renewable sources of energy instead of building new coal plants."]}, {"id": 40, "type": "build", "part": "VI", "stem": "Live-stream / ASEAN webpage, / the cultural show / attract / thousands / young people / last November.", "starter": "", "answer": "Live-streamed on the ASEAN webpage, the cultural show attracted thousands of young people last November.", "accepted": ["Live-streamed on the ASEAN webpage, the cultural show attracted thousands of young people last November."]}]}}}, {"id": 4, "title": "Practice Test 4", "subtitle": "Units 1–5 • Reading: Top Smart Cities (WEF) & Global Warming (UN)", "units": ["Unit 3: Future Cities", "Unit 5: Global Warming"], "durationMinutes": 60, "parts": {"I": {"title": "I. Multiple Choice", "instruction": "Choose the best answer A, B, C, or D to complete the sentences. (3.0 pts)", "questions": [{"id": 1, "type": "mcq", "part": "I", "stem": "________ with abundant green spaces and efficient public transport, this neighbourhood is very liveable.", "options": [{"label": "A", "text": "Designing"}, {"label": "B", "text": "Designed"}, {"label": "C", "text": "To design"}, {"label": "D", "text": "Design"}], "answer": "B", "note": "Designed (Past participle clause – passive)"}, {"id": 2, "type": "mcq", "part": "I", "stem": "Over the past decade, Viet Nam ________ numerous international summits and ASEAN cultural festivals.", "options": [{"label": "A", "text": "hosts"}, {"label": "B", "text": "hosted"}, {"label": "C", "text": "has hosted"}, {"label": "D", "text": "was hosting"}], "answer": "C", "note": "has hosted (Present perfect – Over the past decade)"}, {"id": 3, "type": "mcq", "part": "I", "stem": "Living in an ________ family means three or four generations share the same house and support one another.", "options": [{"label": "A", "text": "extended"}, {"label": "B", "text": "nuclear"}, {"label": "C", "text": "modern"}, {"label": "D", "text": "single"}], "answer": "A", "note": "extended (Unit 2 vocab)"}, {"id": 4, "type": "mcq", "part": "I", "stem": "Regular exercise and sufficient sleep are essential for building physical ________ and staying energetic.", "options": [{"label": "A", "text": "pollutant"}, {"label": "B", "text": "strength"}, {"label": "C", "text": "emission"}, {"label": "D", "text": "privacy"}], "answer": "B", "note": "strength (Unit 1 vocab)"}, {"id": 5, "type": "mcq", "part": "I", "stem": "I'm considering ________ to a quieter apartment near the park to enjoy cleaner air.", "options": [{"label": "A", "text": "move"}, {"label": "B", "text": "to move"}, {"label": "C", "text": "moving"}, {"label": "D", "text": "moved"}], "answer": "C", "note": "consider + V-ing (Gerund)"}, {"id": 6, "type": "mcq", "part": "I", "stem": "________ along the pedestrian street, the tourists admired the eco-friendly architecture and roof gardens.", "options": [{"label": "A", "text": "Walked"}, {"label": "B", "text": "Walking"}, {"label": "C", "text": "Being walked"}, {"label": "D", "text": "To walk"}], "answer": "B", "note": "Walking (Present participle clause – active)"}, {"id": 7, "type": "mcq", "part": "I", "stem": "All visitors ________ show their identification cards before entering the conference hall; it is strictly required.", "options": [{"label": "A", "text": "must"}, {"label": "B", "text": "don't have to"}, {"label": "C", "text": "shouldn't"}, {"label": "D", "text": "mustn't"}], "answer": "A", "note": "must (Strict rule/obligation)"}, {"id": 8, "type": "mcq", "part": "I", "stem": "Many high-rise buildings in future cities will feature ________ to cool the air and create habitats for birds.", "options": [{"label": "A", "text": "card readers"}, {"label": "B", "text": "coal plants"}, {"label": "C", "text": "roof gardens"}, {"label": "D", "text": "landfills"}], "answer": "C", "note": "roof gardens (Unit 3 vocab)"}, {"id": 9, "type": "mcq", "part": "I", "stem": "That new ASEAN documentary ________ fascinating! Let's watch it together tonight.", "options": [{"label": "A", "text": "looks"}, {"label": "B", "text": "is looking"}, {"label": "C", "text": "tastes"}, {"label": "D", "text": "smells"}], "answer": "A", "note": "looks (Linking verb – stative)"}, {"id": 10, "type": "mcq", "part": "I", "stem": "My brother really enjoys ________ articles about renewable technology and green inventions.", "options": [{"label": "A", "text": "read"}, {"label": "B", "text": "to read"}, {"label": "C", "text": "reading"}, {"label": "D", "text": "to reading"}], "answer": "C", "note": "enjoy + V-ing (Gerund)"}, {"id": 11, "type": "mcq", "part": "I", "stem": "To narrow the generation gap, family members should listen patiently and try to ________ to new perspectives.", "options": [{"label": "A", "text": "limit"}, {"label": "B", "text": "adapt"}, {"label": "C", "text": "argue"}, {"label": "D", "text": "emit"}], "answer": "B", "note": "adapt to (Unit 2 vocab)"}, {"id": 12, "type": "mcq", "part": "I", "stem": "Cutting down large areas of forest reduces the Earth's natural ability to ________ carbon dioxide.", "options": [{"label": "A", "text": "release"}, {"label": "B", "text": "trap"}, {"label": "C", "text": "absorb"}, {"label": "D", "text": "burn"}], "answer": "C", "note": "absorb (Unit 5 vocab)"}]}, "II": {"title": "II. Word Formation", "instruction": "Give the correct form of the words in brackets. (1.25 pts)", "questions": [{"id": 13, "type": "wordform", "part": "II", "stem": "Improved medical care and healthier lifestyles have raised life ____________________ in Viet Nam significantly.", "cue": "EXPECT", "answer": "expectancy", "accepted": ["expectancy"]}, {"id": 14, "type": "wordform", "part": "II", "stem": "Participating in youth clubs helps teenagers strengthen their communication and ____________________ skills.", "cue": "LEAD", "answer": "leadership", "accepted": ["leadership"]}, {"id": 15, "type": "wordform", "part": "II", "stem": "Modern smart cities rely on ____________________ digital platforms so citizens can report urban issues instantly.", "cue": "INTERACT", "answer": "interactive", "accepted": ["interactive"]}, {"id": 16, "type": "wordform", "part": "II", "stem": "Rapid ____________________ threatens wildlife habitats and accelerates global climate change.", "cue": "FOREST", "answer": "deforestation", "accepted": ["deforestation"]}, {"id": 17, "type": "wordform", "part": "II", "stem": "Viet Nam has made valuable ____________________ to maintaining peace and economic growth in ASEAN.", "cue": "CONTRIBUTE", "answer": "contributions", "accepted": ["contributions"]}]}, "III": {"title": "III. Verb Formation", "instruction": "Give the correct form of the verbs in brackets. (1.25 pts)", "questions": [{"id": 18, "type": "verbform", "part": "III", "stem": "____________________ that healthy habits start early, Linh decided to cycle to school every morning.", "cue": "know", "answer": "Knowing", "accepted": ["Knowing"]}, {"id": 19, "type": "verbform", "part": "III", "stem": "My cousin is keen on ____________________ traditional Vietnamese dishes for her international friends.", "cue": "cook", "answer": "cooking", "accepted": ["cooking"]}, {"id": 20, "type": "verbform", "part": "III", "stem": "We ____________________ a lot about climate solutions when we attended the green workshop last weekend.", "cue": "learn", "answer": "learned", "accepted": ["learned", "learnt"]}, {"id": 21, "type": "verbform", "part": "III", "stem": "____________________ to use minimal water and electricity, the eco-house has won several international awards.", "cue": "design", "answer": "Designed", "accepted": ["Designed"]}, {"id": 22, "type": "verbform", "part": "III", "stem": "I ____________________ that young people should respect their grandparents' life experience.", "cue": "think", "answer": "think", "accepted": ["think"]}]}, "IV": {"title": "IV. Reading — Gap-Filling", "instruction": "Read the following passage and choose the best answer A, B, C, or D for each numbered blank. (1.25 pts)", "passageTitle": "LEADING SMART AND SUSTAINABLE CITIES", "paragraphs": ["As more people move into urban areas around the globe, creating cities that are both technologically smart and environmentally sustainable has become a major priority. According to an international study analysing 183 cities across 92 countries, top-performing cities such as London, New York, Paris, Tokyo, and Singapore share several key **(23)** ________.", "A truly world-class smart city does not rely on gadgets alone. **(24)** ________, it aligns digital innovation with sustainability, social cohesion, and a strong local economy so that technology genuinely improves residents' quality of life.", "However, building cities of the future comes with serious challenges. City leaders must deal **(25)** ________ rising energy costs and urban affordability while trying to reduce carbon emissions. **(26)** ________ a balance between economic growth, social justice, and environmental protection requires creative urban planning. By sharing successful solutions and learning from one another, cities worldwide can become far more **(27)** ________ for future generations."], "source": {"label": "Adapted from World Economic Forum, \"These are some of the world's top smart and sustainable cities\"", "url": "https://www.weforum.org/stories/built-environment-and-infrastructure/top-cities-smart-technology-sustainability"}, "questions": [{"id": 23, "type": "gapfill", "part": "IV", "stem": "Blank (23)", "options": [{"label": "A", "text": "characteristics"}, {"label": "B", "text": "emissions"}, {"label": "C", "text": "disagreements"}, {"label": "D", "text": "nutrients"}], "answer": "A", "note": "characteristics"}, {"id": 24, "type": "gapfill", "part": "IV", "stem": "Blank (24)", "options": [{"label": "A", "text": "Otherwise"}, {"label": "B", "text": "Instead"}, {"label": "C", "text": "Although"}, {"label": "D", "text": "Because"}], "answer": "B", "note": "Instead"}, {"id": 25, "type": "gapfill", "part": "IV", "stem": "Blank (25)", "options": [{"label": "A", "text": "in"}, {"label": "B", "text": "on"}, {"label": "C", "text": "with"}, {"label": "D", "text": "for"}], "answer": "C", "note": "with"}, {"id": 26, "type": "gapfill", "part": "IV", "stem": "Blank (26)", "options": [{"label": "A", "text": "Find"}, {"label": "B", "text": "Found"}, {"label": "C", "text": "Finding"}, {"label": "D", "text": "To finding"}], "answer": "C", "note": "Finding"}, {"id": 27, "type": "gapfill", "part": "IV", "stem": "Blank (27)", "options": [{"label": "A", "text": "liveable"}, {"label": "B", "text": "fossil"}, {"label": "C", "text": "traditional"}, {"label": "D", "text": "current"}], "answer": "A", "note": "liveable"}]}, "V": {"title": "V. Reading — Comprehension", "instruction": "Read the following passage and choose the best answer A, B, C, or D to each question. (1.25 pts)", "passageTitle": "MAJOR DRIVERS OF GLOBAL WARMING", "paragraphs": ["The planet is currently warming faster than at any point in recorded history, disrupting weather patterns and threatening ecosystems worldwide. According to the United Nations, everyday human activities across energy, industry, land use, and consumption are the main drivers behind this crisis.", "Generating electricity and heat by burning fossil fuels—mainly coal, oil, and natural gas—produces a massive share of global greenhouse gas emissions. Globally, only about one-third of electricity currently comes from wind, solar, and other renewable sources, which emit little to no greenhouse gases. Manufacturing industries that produce cement, steel, electronics, and plastics also burn vast quantities of fossil fuels.", "Land use and transport add significantly to the problem. Roughly 10 million hectares of forest are destroyed every year to clear land for farms and pastures. Because trees store carbon, cutting **them** down releases that carbon back into the atmosphere while reducing nature's ability to absorb CO<sub>2</sub>. Meanwhile, road vehicles, ships, and planes—most of which run on fossil fuels—account for nearly a quarter of global energy-related CO<sub>2</sub> emissions.", "Finally, our daily lifestyles matter deeply. Residential and commercial buildings consume nearly 60% of all electricity worldwide for heating, cooling, and appliances. Producing and wasting food also generates carbon dioxide and methane. Because the 20 largest economies produce almost 80% of global emissions, both governments and individuals must take urgent action to cut waste and transition to clean energy."], "source": {"label": "Adapted from United Nations, \"Causes and Effects of Climate Change\"", "url": "https://www.un.org/en/climatechange/science/causes-effects-climate-change"}, "questions": [{"id": 28, "type": "reading", "part": "V", "stem": "What could be the best title for the passage?", "options": [{"label": "A", "text": "How to Build Eco-Friendly Houses"}, {"label": "B", "text": "The Main Human Causes of Global Warming"}, {"label": "C", "text": "Why Renewable Energy Is Too Expensive"}, {"label": "D", "text": "The History of Global Transportation"}], "answer": "B", "note": ""}, {"id": 29, "type": "reading", "part": "V", "stem": "According to paragraph 2, approximately what fraction of global electricity comes from renewable sources?", "options": [{"label": "A", "text": "Nearly 60%"}, {"label": "B", "text": "Almost 80%"}, {"label": "C", "text": "About one-third"}, {"label": "D", "text": "Nearly a quarter"}], "answer": "C", "note": ""}, {"id": 30, "type": "reading", "part": "V", "stem": "The word **\"them\"** in paragraph 3 refers to ________.", "options": [{"label": "A", "text": "farms"}, {"label": "B", "text": "trees"}, {"label": "C", "text": "pastures"}, {"label": "D", "text": "road vehicles"}], "answer": "B", "note": ""}, {"id": 31, "type": "reading", "part": "V", "stem": "According to paragraph 4, how much of the world's electricity is consumed by residential and commercial buildings?", "options": [{"label": "A", "text": "Nearly 60%"}, {"label": "B", "text": "About 30%"}, {"label": "C", "text": "Nearly 25%"}, {"label": "D", "text": "Almost 80%"}], "answer": "A", "note": ""}, {"id": 32, "type": "reading", "part": "V", "stem": "Which of the following is **NOT true** according to the passage?", "options": [{"label": "A", "text": "Approximately 10 million hectares of forest are lost each year."}, {"label": "B", "text": "Transport is responsible for nearly one quarter of energy-related CO<sub>2</sub> emissions."}, {"label": "C", "text": "The 20 largest economies generate almost 80% of global greenhouse gas emissions."}, {"label": "D", "text": "Food production has no impact on methane or carbon dioxide emissions."}], "answer": "D", "note": ""}]}, "VI": {"title": "VI. Writing", "instruction": "A. Rewrite the sentences without changing their meaning (Q33–37). B. Build complete sentences from the given cues (Q38–40). (2.0 pts)", "questions": [{"id": 33, "type": "rewrite", "part": "VI", "stem": "Because she was encouraged by her teachers, Mai applied for the ASEAN Youth Leadership Programme.", "starter": "Encouraged", "answer": "Encouraged by her teachers, Mai applied for the ASEAN Youth Leadership Programme.", "accepted": ["Encouraged by her teachers, Mai applied for the ASEAN Youth Leadership Programme."]}, {"id": 34, "type": "rewrite", "part": "VI", "stem": "I'm considering joining a weekend cycling club to improve my fitness.", "starter": "I'm thinking", "answer": "I'm thinking of / about joining a weekend cycling club to improve my fitness.", "accepted": ["I'm thinking of joining a weekend cycling club to improve my fitness.", "I'm thinking about joining a weekend cycling club to improve my fitness."]}, {"id": 35, "type": "rewrite", "part": "VI", "stem": "As the new eco-park is designed with solar street lights and wide cycle paths, it attracts many families.", "starter": "Designed", "answer": "Designed with solar street lights and wide cycle paths, the new eco-park attracts many families.", "accepted": ["Designed with solar street lights and wide cycle paths, the new eco-park attracts many families."]}, {"id": 36, "type": "rewrite", "part": "VI", "stem": "While he was walking along the beach, Minh collected a full bag of plastic rubbish.", "starter": "Walking", "answer": "Walking along the beach, Minh collected a full bag of plastic rubbish.", "accepted": ["Walking along the beach, Minh collected a full bag of plastic rubbish."]}, {"id": 37, "type": "rewrite", "part": "VI", "stem": "My sister likes to read books about sustainable cities in her free time.", "starter": "My sister enjoys", "answer": "My sister enjoys reading books about sustainable cities in her free time.", "accepted": ["My sister enjoys reading books about sustainable cities in her free time."]}, {"id": 38, "type": "build", "part": "VI", "stem": "When / fossil fuels / burn, / they / release / large amounts / CO2 / atmosphere / and / make / planet / warmer.", "starter": "", "answer": "When fossil fuels are burnt, they release large amounts of CO2 into the atmosphere and make the planet warmer.", "accepted": ["When fossil fuels are burnt, they release large amounts of CO2 into the atmosphere and make the planet warmer."]}, {"id": 39, "type": "build", "part": "VI", "stem": "Exercise / regularly / and / eat / balanced diet / help / people / live / longer / healthier life.", "starter": "", "answer": "Exercising regularly and eating a balanced diet help people live a longer and healthier life.", "accepted": ["Exercising regularly and eating a balanced diet help people live a longer and healthier life."]}, {"id": 40, "type": "build", "part": "VI", "stem": "Parents / should / listen / teenagers / carefully / instead / impose / strict rules / them.", "starter": "", "answer": "Parents should listen to teenagers carefully instead of imposing strict rules on them.", "accepted": ["Parents should listen to teenagers carefully instead of imposing strict rules on them."]}]}}}];
+    const STORAGE_KEY = 'eng11_hk1_online_tests_v1';
+
+    let state = {
+      view: 'home',
+      testId: null,
+      activePart: 'ALL',
+      answers: {},
+      submitted: false,
+      reviewFilter: 'all',
+      secondsLeft: 3600,
+      timerPaused: false,
+      timerInterval: null,
+      studentName: '',
+      studentClass: '',
+      history: {}
+    };
+
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.studentName = parsed.studentName || '';
+          state.studentClass = parsed.studentClass || '';
+          state.history = parsed.history || {};
+        }
+      } catch (e) {}
+    }
+
+    function savePersisted() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          studentName: state.studentName,
+          studentClass: state.studentClass,
+          history: state.history
+        }));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2600);
+    }
+
+    function openModal(title, body, confirmText, onConfirm) {
+      const overlay = document.getElementById('modal-overlay');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').textContent = body;
+      const btnConfirm = document.getElementById('modal-confirm');
+      const btnCancel = document.getElementById('modal-cancel');
+      btnConfirm.textContent = confirmText;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      const close = () => {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      };
+      btnCancel.onclick = close;
+      btnConfirm.onclick = () => { close(); onConfirm(); };
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatInlineText(str) {
+      let s = escapeHtml(str);
+      s = s.replace(/&lt;sub&gt;(.*?)&lt;\/sub&gt;/g, '<sub>$1</sub>');
+      s = s.replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>');
+      return s;
+    }
+
+    function normalizeText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[’‘`]/g, "'")
+        .replace(/[“”]/g, '"')
+        .replace(/co₂/g, 'co2')
+        .replace(/[.,!?;:]+$/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function isQuestionCorrect(q, userVal) {
+      if (userVal === undefined || userVal === null || String(userVal).trim() === '') return false;
+      if (q.type === 'mcq' || q.type === 'gapfill' || q.type === 'reading') {
+        return String(userVal).trim().toUpperCase() === q.answer.toUpperCase();
+      }
+      const uNorm = normalizeText(userVal);
+      const acceptedList = q.accepted && q.accepted.length ? q.accepted : [q.answer];
+      for (const acc of acceptedList) {
+        const aNorm = normalizeText(acc);
+        if (uNorm === aNorm) return true;
+        // Also allow if student omitted the starter prefix in rewrite questions
+        if (q.starter) {
+          const sNorm = normalizeText(q.starter);
+          if (normalizeText(sNorm + ' ' + uNorm) === aNorm) return true;
+        }
+      }
+      return false;
+    }
+
+    function getCurrentTest() {
+      return TESTS.find(t => t.id === state.testId);
+    }
+
+    function getAllQuestions(test) {
+      return [
+        ...test.parts.I.questions,
+        ...test.parts.II.questions,
+        ...test.parts.III.questions,
+        ...test.parts.IV.questions,
+        ...test.parts.V.questions,
+        ...test.parts.VI.questions
+      ];
+    }
+
+    function renderHome() {
+      document.getElementById('home-view').classList.remove('hidden');
+      document.getElementById('exam-view').classList.add('hidden');
+      document.getElementById('student-name').value = state.studentName;
+      document.getElementById('student-class').value = state.studentClass;
+
+      const completedCount = Object.keys(state.history).length;
+      document.getElementById('home-completed-count').textContent = `${completedCount} / ${TESTS.length}`;
+
+      const container = document.getElementById('test-cards');
+      container.innerHTML = TESTS.map(t => {
+        const rec = state.history[t.id];
+        const badgeHtml = rec
+          ? `<span class="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-bold text-emerald-700">Best: ${rec.bestScore.toFixed(2)} / 10</span>`
+          : `<span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">Not attempted</span>`;
+        return `
+          <div class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Test 0${t.id}</span>
+                ${badgeHtml}
+              </div>
+              <h3 class="mt-2 text-xl font-extrabold text-slate-900">${escapeHtml(t.title)}</h3>
+              <p class="mt-1.5 text-sm text-slate-600 leading-relaxed">${escapeHtml(t.subtitle)}</p>
+              <div class="mt-3 flex flex-wrap gap-1.5">
+                ${t.units.map(u => `<span class="rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-800">${escapeHtml(u)}</span>`).join('')}
+              </div>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-xs text-slate-500 font-medium">40 questions • 60 mins</span>
+              <button type="button" data-start-test="${t.id}" class="rounded-xl bg-[#1B365D] px-4 py-2 text-sm font-bold text-white hover:bg-[#142847] transition">
+                ${rec ? 'Retake Test →' : 'Start Test →'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-start-test]').forEach(btn => {
+        btn.addEventListener('click', () => startTest(Number(btn.dataset.startTest)));
+      });
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function updateTimerUI() {
+      const m = Math.floor(state.secondsLeft / 60);
+      const s = state.secondsLeft % 60;
+      const disp = document.getElementById('timer-display');
+      const box = document.getElementById('timer-box');
+      disp.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      if (state.secondsLeft <= 300 && !state.submitted) {
+        box.classList.remove('bg-slate-100', 'text-slate-800');
+        box.classList.add('bg-red-100', 'text-red-700');
+      } else {
+        box.classList.remove('bg-red-100', 'text-red-700');
+        box.classList.add('bg-slate-100', 'text-slate-800');
+      }
+      document.getElementById('btn-toggle-timer').textContent = state.timerPaused ? 'Resume' : 'Pause';
+    }
+
+    function startTimer() {
+      stopTimer();
+      updateTimerUI();
+      state.timerInterval = setInterval(() => {
+        if (state.timerPaused || state.submitted) return;
+        state.secondsLeft--;
+        updateTimerUI();
+        if (state.secondsLeft <= 0) {
+          stopTimer();
+          showToast("Time's up! Submitting your test automatically.");
+          finalizeSubmission();
+        }
+      }, 1000);
+    }
+
+    function startTest(testId) {
+      state.view = 'exam';
+      state.testId = testId;
+      state.activePart = 'ALL';
+      state.answers = {};
+      state.submitted = false;
+      state.reviewFilter = 'all';
+      state.secondsLeft = 60 * 60;
+      state.timerPaused = false;
+
+      document.getElementById('home-view').classList.add('hidden');
+      document.getElementById('exam-view').classList.remove('hidden');
+      document.getElementById('result-banner').classList.add('hidden');
+      document.getElementById('btn-submit-exam').classList.remove('hidden');
+      document.getElementById('btn-retake-exam').classList.add('hidden');
+      document.getElementById('btn-toggle-timer').classList.remove('hidden');
+
+      const t = getCurrentTest();
+      document.getElementById('exam-title').textContent = t.title;
+      const tag = [state.studentName, state.studentClass].filter(Boolean).join(' • ');
+      document.getElementById('exam-student-tag').textContent = tag || 'English 11 • 1st End-of-Term';
+
+      renderPartTabs();
+      renderExamQuestions();
+      updateProgressAndPalette();
+      startTimer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderPartTabs() {
+      const tabs = [
+        { key: 'ALL', label: 'All Parts' },
+        { key: 'I', label: 'I. MCQ (1–12)' },
+        { key: 'II', label: 'II. Word Form (13–17)' },
+        { key: 'III', label: 'III. Verb Form (18–22)' },
+        { key: 'IV', label: 'IV. Gap-Fill (23–27)' },
+        { key: 'V', label: 'V. Reading (28–32)' },
+        { key: 'VI', label: 'VI. Writing (33–40)' }
+      ];
+      const container = document.getElementById('part-tabs');
+      container.innerHTML = tabs.map(tb => {
+        const active = state.activePart === tb.key;
+        const cls = active
+          ? 'bg-[#1B365D] text-white shadow-sm'
+          : 'bg-slate-100 text-slate-700 hover:bg-slate-200';
+        return `<button type="button" data-part-tab="${tb.key}" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${cls}">${tb.label}</button>`;
+      }).join('');
+      container.querySelectorAll('[data-part-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activePart = btn.dataset.partTab;
+          renderPartTabs();
+          renderExamQuestions();
+        });
+      });
+    }
+
+    function renderPassageWithBlanks(paragraphs, test) {
+      return paragraphs.map(p => {
+        let html = formatInlineText(p);
+        html = html.replace(/<strong[^>]*>\((\d+)\)<\/strong>\s*_+/g, (_, numStr) => {
+          const qn = Number(numStr);
+          const q = test.parts.IV.questions.find(x => x.id === qn);
+          const sel = state.answers[qn];
+          let chosenWord = '______';
+          if (sel && q) {
+            const optObj = q.options.find(o => o.label === sel);
+            if (optObj) chosenWord = optObj.text;
+          }
+          let pillCls = 'blank-pill';
+          if (state.submitted && q) {
+            pillCls += isQuestionCorrect(q, sel) ? ' correct' : ' wrong';
+          } else if (sel) {
+            pillCls += ' filled';
+          }
+          return `<span class="${pillCls}" data-jump-q="${qn}">(${qn}) ${escapeHtml(chosenWord)}</span>`;
+        });
+        return `<p class="text-[15px] leading-7 text-slate-700">${html}</p>`;
+      }).join('');
+    }
+
+    function renderMcqCard(q) {
+      const sel = state.answers[q.id];
+      const correct = state.submitted ? isQuestionCorrect(q, sel) : null;
+      if (state.submitted && state.reviewFilter === 'wrong' && correct) return '';
+
+      const borderCls = !state.submitted
+        ? 'border-slate-200'
+        : (correct ? 'border-emerald-300 bg-emerald-50/30' : 'border-red-300 bg-red-50/30');
+
+      const optsHtml = q.options.map(opt => {
+        const isSelected = sel === opt.label;
+        let optCls = 'border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50/40 text-slate-800';
+        if (state.submitted) {
+          if (opt.label === q.answer) {
+            optCls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+          } else if (isSelected && opt.label !== q.answer) {
+            optCls = 'border-red-400 bg-red-50 text-red-800 line-through';
+          } else {
+            optCls = 'border-slate-200 bg-white/70 text-slate-500';
+          }
+        } else if (isSelected) {
+          optCls = 'border-blue-600 bg-blue-50 text-blue-900 font-semibold ring-1 ring-blue-600';
+        }
+        const disabledAttr = state.submitted ? 'disabled' : '';
+        return `
+          <button type="button" ${disabledAttr} data-q="${q.id}" data-opt="${opt.label}"
+            class="text-left rounded-xl border px-3.5 py-2.5 text-sm transition flex items-start gap-2.5 ${optCls}">
+            <span class="inline-flex items-center justify-center w-6 h-6 shrink-0 rounded-lg text-xs font-bold ${isSelected && !state.submitted ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}">${opt.label}</span>
+            <span class="pt-0.5">${formatInlineText(opt.text)}</span>
+          </button>
+        `;
+      }).join('');
+
+      let feedbackHtml = '';
+      if (state.submitted) {
+        feedbackHtml = `
+          <div class="mt-3 rounded-xl px-3.5 py-2 text-xs font-medium ${correct ? 'bg-emerald-100/70 text-emerald-900' : 'bg-red-100/70 text-red-900'}">
+            <strong>${correct ? '✓ Correct' : '✗ Incorrect'}</strong> — Correct answer: <strong>${q.answer}</strong>${q.note ? ` (${escapeHtml(q.note)})` : ''}
+          </div>
+        `;
+      }
+
+      return `
+        <div id="q-card-${q.id}" class="rounded-2xl border p-4 sm:p-5 bg-white transition ${borderCls}">
+          <div class="flex items-start gap-2.5">
+            <span class="inline-flex items-center justify-center min-w-[28px] h-7 rounded-lg bg-slate-100 text-xs font-extrabold text-[#1B365D]">${q.id}</span>
+            <p class="text-[15px] font-medium text-slate-800 leading-relaxed pt-0.5">${formatInlineText(q.stem)}</p>
+          </div>
+          <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">${optsHtml}</div>
+          ${feedbackHtml}
+        </div>
+      `;
+    }
+
+    function renderTextCard(q) {
+      const val = state.answers[q.id] || '';
+      const correct = state.submitted ? isQuestionCorrect(q, val) : null;
+      if (state.submitted && state.reviewFilter === 'wrong' && correct) return '';
+
+      const borderCls = !state.submitted
+        ? 'border-slate-200'
+        : (correct ? 'border-emerald-300 bg-emerald-50/30' : 'border-red-300 bg-red-50/30');
+
+      const cueHtml = q.cue
+        ? `<span class="ml-1.5 inline-flex items-center rounded-md bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900">${escapeHtml(q.cue)}</span>`
+        : '';
+
+      const starterHtml = q.starter
+        ? `<div class="mt-2 text-sm font-semibold text-blue-800">→ ${escapeHtml(q.starter)} ...</div>`
+        : '';
+
+      const placeholder = q.type === 'wordform'
+        ? 'Type the correct word form...'
+        : q.type === 'verbform'
+          ? 'Type the correct verb form...'
+          : q.starter
+            ? `Complete the sentence starting with "${q.starter}"...`
+            : 'Write the complete sentence...';
+
+      let feedbackHtml = '';
+      if (state.submitted) {
+        feedbackHtml = `
+          <div class="mt-3 rounded-xl px-3.5 py-2.5 text-xs leading-relaxed ${correct ? 'bg-emerald-100/70 text-emerald-900' : 'bg-red-100/70 text-red-900'}">
+            <strong>${correct ? '✓ Correct' : '✗ Review Suggested Answer'}</strong><br/>
+            <span class="font-semibold">Model answer:</span> ${escapeHtml(q.answer)}
+          </div>
+        `;
+      }
+
+      return `
+        <div id="q-card-${q.id}" class="rounded-2xl border p-4 sm:p-5 bg-white transition ${borderCls}">
+          <div class="flex items-start gap-2.5">
+            <span class="inline-flex items-center justify-center min-w-[28px] h-7 rounded-lg bg-slate-100 text-xs font-extrabold text-[#1B365D]">${q.id}</span>
+            <div class="flex-1">
+              <p class="text-[15px] font-medium text-slate-800 leading-relaxed pt-0.5">${formatInlineText(q.stem)}${cueHtml}</p>
+              ${starterHtml}
+              <input type="text" data-text-q="${q.id}" value="${escapeHtml(val)}" placeholder="${escapeHtml(placeholder)}" ${state.submitted ? 'disabled' : ''}
+                class="mt-3 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100 disabled:opacity-80" />
+            </div>
+          </div>
+          ${feedbackHtml}
+        </div>
+      `;
+    }
+
+    function renderExamQuestions() {
+      const test = getCurrentTest();
+      const container = document.getElementById('questions-container');
+      const keys = state.activePart === 'ALL' ? ['I', 'II', 'III', 'IV', 'V', 'VI'] : [state.activePart];
+
+      let html = '';
+      for (const pk of keys) {
+        const part = test.parts[pk];
+        let bodyHtml = '';
+
+        if (pk === 'IV') {
+          const passageHtml = renderPassageWithBlanks(part.paragraphs, test);
+          const sourceHtml = part.source && part.source.label
+            ? `<div class="mt-4 pt-3 border-t border-slate-100 text-xs italic text-slate-500">${escapeHtml(part.source.label)}${part.source.url ? ` — <a href="${escapeHtml(part.source.url)}" target="_blank" rel="noopener noreferrer" class="text-blue-700 underline hover:text-blue-900">${escapeHtml(part.source.url)}</a>` : ''}</div>`
+            : '';
+          bodyHtml += `
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-3">
+              <h4 class="text-base font-extrabold text-[#1B365D] uppercase tracking-wide">${escapeHtml(part.passageTitle)}</h4>
+              ${passageHtml}
+              ${sourceHtml}
+            </div>
+          `;
+        }
+
+        if (pk === 'V') {
+          const passageHtml = part.paragraphs.map(p => `<p class="text-[15px] leading-7 text-slate-700">${formatInlineText(p)}</p>`).join('');
+          const sourceHtml = part.source && part.source.label
+            ? `<div class="mt-4 pt-3 border-t border-slate-100 text-xs italic text-slate-500">${escapeHtml(part.source.label)}${part.source.url ? ` — <a href="${escapeHtml(part.source.url)}" target="_blank" rel="noopener noreferrer" class="text-blue-700 underline hover:text-blue-900">${escapeHtml(part.source.url)}</a>` : ''}</div>`
+            : '';
+          bodyHtml += `
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-3">
+              <h4 class="text-base font-extrabold text-[#1B365D] uppercase tracking-wide">${escapeHtml(part.passageTitle)}</h4>
+              ${passageHtml}
+              ${sourceHtml}
+            </div>
+          `;
+        }
+
+        const qHtml = part.questions.map(q => {
+          if (q.type === 'mcq' || q.type === 'gapfill' || q.type === 'reading') {
+            return renderMcqCard(q);
+          }
+          return renderTextCard(q);
+        }).filter(Boolean).join('');
+
+        if (state.submitted && state.reviewFilter === 'wrong' && !qHtml) {
+          continue;
+        }
+
+        html += `
+          <section class="rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+              <h3 class="text-lg font-extrabold text-[#1B365D]">${escapeHtml(part.title)}</h3>
+              <p class="mt-1 text-xs sm:text-sm text-slate-500">${escapeHtml(part.instruction)}</p>
+            </div>
+            ${bodyHtml}
+            <div class="space-y-3.5">${qHtml}</div>
+          </section>
+        `;
+      }
+
+      if (!html && state.submitted && state.reviewFilter === 'wrong') {
+        html = `<div class="rounded-3xl bg-emerald-50 border border-emerald-200 p-8 text-center text-emerald-900 font-bold">Perfect score! You have no incorrect answers to review.</div>`;
+      }
+
+      container.innerHTML = html;
+
+      // Bind MCQ clicks
+      container.querySelectorAll('[data-opt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.submitted) return;
+          const qid = Number(btn.dataset.q);
+          state.answers[qid] = btn.dataset.opt;
+          renderExamQuestions();
+          updateProgressAndPalette();
+        });
+      });
+
+      // Bind text inputs
+      container.querySelectorAll('[data-text-q]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          if (state.submitted) return;
+          const qid = Number(inp.dataset.textQ);
+          state.answers[qid] = inp.value;
+          updateProgressAndPalette();
+        });
+      });
+
+      // Bind blank pill jump
+      container.querySelectorAll('[data-jump-q]').forEach(pill => {
+        pill.addEventListener('click', () => {
+          const card = document.getElementById(`q-card-${pill.dataset.jumpQ}`);
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      });
+    }
+
+    function updateProgressAndPalette() {
+      const test = getCurrentTest();
+      if (!test) return;
+      const allQs = getAllQuestions(test);
+      const answeredCount = allQs.filter(q => state.answers[q.id] && String(state.answers[q.id]).trim() !== '').length;
+
+      document.getElementById('progress-text').textContent = `${answeredCount} / ${allQs.length}`;
+      document.getElementById('palette-count').textContent = `${answeredCount}/${allQs.length}`;
+      document.getElementById('progress-bar').style.width = `${Math.round((answeredCount / allQs.length) * 100)}%`;
+
+      const grid = document.getElementById('palette-grid');
+      grid.innerHTML = allQs.map(q => {
+        const hasAns = state.answers[q.id] && String(state.answers[q.id]).trim() !== '';
+        let cls = 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+        if (state.submitted) {
+          cls = isQuestionCorrect(q, state.answers[q.id])
+            ? 'bg-emerald-600 text-white'
+            : 'bg-red-500 text-white';
+        } else if (hasAns) {
+          cls = 'bg-blue-600 text-white';
+        }
+        return `<button type="button" data-pal-q="${q.id}" data-pal-part="${q.part}" class="h-8 rounded-lg text-xs font-bold transition ${cls}">${q.id}</button>`;
+      }).join('');
+
+      grid.querySelectorAll('[data-pal-q]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qid = btn.dataset.palQ;
+          const partKey = btn.dataset.palPart;
+          if (state.activePart !== 'ALL' && state.activePart !== partKey) {
+            state.activePart = partKey;
+            renderPartTabs();
+            renderExamQuestions();
+          }
+          const card = document.getElementById(`q-card-${qid}`);
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      });
+    }
+
+    function finalizeSubmission() {
+      stopTimer();
+      state.submitted = true;
+      state.activePart = 'ALL';
+      state.reviewFilter = 'all';
+
+      const test = getCurrentTest();
+      const allQs = getAllQuestions(test);
+      let correctCount = 0;
+      const partStats = {};
+
+      for (const pk of ['I', 'II', 'III', 'IV', 'V', 'VI']) {
+        const qs = test.parts[pk].questions;
+        const c = qs.filter(q => isQuestionCorrect(q, state.answers[q.id])).length;
+        partStats[pk] = { correct: c, total: qs.length };
+        correctCount += c;
+      }
+
+      const score10 = (correctCount / allQs.length) * 10;
+      const prev = state.history[test.id];
+      state.history[test.id] = {
+        bestScore: prev ? Math.max(prev.bestScore, score10) : score10,
+        lastScore: score10,
+        attempts: (prev ? prev.attempts : 0) + 1
+      };
+      savePersisted();
+
+      // Update Result Banner
+      document.getElementById('btn-submit-exam').classList.add('hidden');
+      document.getElementById('btn-retake-exam').classList.remove('hidden');
+      document.getElementById('btn-toggle-timer').classList.add('hidden');
+      document.getElementById('result-banner').classList.remove('hidden');
+
+      document.getElementById('score-value').textContent = score10.toFixed(2);
+      const badge = document.getElementById('result-badge');
+      if (score10 >= 8.5) {
+        badge.textContent = 'Excellent';
+        badge.className = 'rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-xs font-bold';
+      } else if (score10 >= 7.0) {
+        badge.textContent = 'Good';
+        badge.className = 'rounded-full bg-blue-100 text-blue-800 px-2.5 py-0.5 text-xs font-bold';
+      } else if (score10 >= 5.0) {
+        badge.textContent = 'Pass';
+        badge.className = 'rounded-full bg-amber-100 text-amber-800 px-2.5 py-0.5 text-xs font-bold';
+      } else {
+        badge.textContent = 'Needs Practice';
+        badge.className = 'rounded-full bg-red-100 text-red-800 px-2.5 py-0.5 text-xs font-bold';
+      }
+
+      const timeUsedSec = 3600 - state.secondsLeft;
+      const minsUsed = Math.floor(timeUsedSec / 60);
+      const secsUsed = timeUsedSec % 60;
+      const who = [state.studentName, state.studentClass].filter(Boolean).join(' – ');
+      document.getElementById('result-meta').textContent = `${who ? who + ' • ' : ''}Correct: ${correctCount}/${allQs.length} • Time used: ${minsUsed}m ${secsUsed}s`;
+
+      const pb = document.getElementById('part-breakdown');
+      pb.innerHTML = ['I', 'II', 'III', 'IV', 'V', 'VI'].map(pk => {
+        const st = partStats[pk];
+        const pct = Math.round((st.correct / st.total) * 100);
+        return `
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+              <span>Part ${pk}</span>
+              <span>${st.correct}/${st.total}</span>
+            </div>
+            <div class="mt-2 h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
+              <div class="h-1.5 rounded-full ${pct >= 70 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-500' : 'bg-red-500'}" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderPartTabs();
+      renderExamQuestions();
+      updateProgressAndPalette();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyResultSummary() {
+      const test = getCurrentTest();
+      const allQs = getAllQuestions(test);
+      const correctCount = allQs.filter(q => isQuestionCorrect(q, state.answers[q.id])).length;
+      const score10 = ((correctCount / allQs.length) * 10).toFixed(2);
+      const lines = [
+        `English 11 – ${test.title} Result`,
+        `Student: ${state.studentName || 'N/A'} | Class: ${state.studentClass || 'N/A'}`,
+        `Score: ${score10} / 10.0 (${correctCount}/${allQs.length} correct)`
+      ];
+      const text = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Result copied to clipboard!')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Result copied to clipboard!'); } catch (e) { showToast('Could not copy automatically.'); }
+      document.body.removeChild(ta);
+    }
+
+    // Event Listeners
+    document.getElementById('student-name').addEventListener('input', e => {
+      state.studentName = e.target.value;
+      savePersisted();
+    });
+    document.getElementById('student-class').addEventListener('input', e => {
+      state.studentClass = e.target.value;
+      savePersisted();
+    });
+
+    document.getElementById('btn-back-home').addEventListener('click', () => {
+      if (!state.submitted && Object.keys(state.answers).length > 0) {
+        openModal(
+          'Leave current test?',
+          'Your current answers in this session will be cleared if you return to the test list.',
+          'Leave Test',
+          () => { stopTimer(); state.view = 'home'; renderHome(); }
+        );
+      } else {
+        stopTimer();
+        state.view = 'home';
+        renderHome();
+      }
+    });
+
+    document.getElementById('btn-toggle-timer').addEventListener('click', () => {
+      state.timerPaused = !state.timerPaused;
+      updateTimerUI();
+      showToast(state.timerPaused ? 'Timer paused.' : 'Timer resumed.');
+    });
+
+    document.getElementById('btn-toggle-palette').addEventListener('click', () => {
+      const sb = document.getElementById('palette-sidebar');
+      sb.classList.toggle('hidden');
+    });
+
+    document.getElementById('btn-submit-exam').addEventListener('click', () => {
+      const test = getCurrentTest();
+      const allQs = getAllQuestions(test);
+      const answered = allQs.filter(q => state.answers[q.id] && String(state.answers[q.id]).trim() !== '').length;
+      const unanswered = allQs.length - answered;
+      const msg = unanswered > 0
+        ? `You have ${unanswered} unanswered question(s). Are you sure you want to submit now?`
+        : 'You have answered all 40 questions. Ready to submit and view your score?';
+      openModal('Submit Practice Test?', msg, 'Submit Now', finalizeSubmission);
+    });
+
+    document.getElementById('btn-retake-exam').addEventListener('click', () => {
+      openModal('Retake this test?', 'Your current review will be cleared and the 60-minute timer will restart.', 'Start Again', () => startTest(state.testId));
+    });
+
+    document.getElementById('btn-filter-all').addEventListener('click', () => {
+      state.reviewFilter = 'all';
+      document.getElementById('btn-filter-all').className = 'rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white';
+      document.getElementById('btn-filter-wrong').className = 'rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50';
+      renderExamQuestions();
+    });
+
+    document.getElementById('btn-filter-wrong').addEventListener('click', () => {
+      state.reviewFilter = 'wrong';
+      document.getElementById('btn-filter-wrong').className = 'rounded-xl bg-red-600 px-3.5 py-2 text-xs font-semibold text-white';
+      document.getElementById('btn-filter-all').className = 'rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50';
+      renderExamQuestions();
+    });
+
+    document.getElementById('btn-copy-report').addEventListener('click', copyResultSummary);
+
+    // Init
+    loadSaved();
+    renderHome();
+  </script>
+</body>
+</html>
